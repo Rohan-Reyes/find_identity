@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Find Identity">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2563eb"/>
+      <stop offset="1" stop-color="#0b2a6f"/>
+    </linearGradient>
+    <linearGradient id="lens" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e0edff"/>
+      <stop offset="1" stop-color="#9cc2ff"/>
+    </linearGradient>
+    <clipPath id="lensClip"><circle cx="222" cy="222" r="118"/></clipPath>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <path d="M96 400 L96 112 Q96 96 112 96 L400 96" fill="none" stroke="#60a5fa" stroke-opacity=".28" stroke-width="10" stroke-linecap="round"/>
+  <line x1="312" y1="312" x2="410" y2="410" stroke="#ffffff" stroke-width="46" stroke-linecap="round"/>
+  <circle cx="222" cy="222" r="140" fill="#0b2a6f"/>
+  <circle cx="222" cy="222" r="118" fill="url(#lens)"/>
+  <g clip-path="url(#lensClip)" fill="#1e40af">
+    <circle cx="222" cy="196" r="46"/>
+    <path d="M128 340 Q128 262 222 262 Q316 262 316 340 Z"/>
+  </g>
+  <circle cx="222" cy="222" r="129" fill="none" stroke="#ffffff" stroke-width="22"/>
+</svg>

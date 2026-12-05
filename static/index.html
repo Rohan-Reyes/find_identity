@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1f4d">
+  <title>Find Identity</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css?v=2.0.0">
+</head>
+<body>
+  <a class="skip" href="#search">Skip to search</a>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12m0 0 4-4m-4 4-4-4"/><path d="M4 20h16"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <img src="/static/icon.svg" width="40" height="40" alt="">
+        <div>
+          <h1>Find Identity</h1>
+          <p>Public profile lookup and image forensics</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="status" class="pill" role="status"><span class="dot"></span><span id="statusLabel">Ready</span></span>
+        <button id="exportBtn" class="btn btn-ghost" type="button" hidden>
+          <svg class="ic"><use href="#i-download"/></svg> Export JSON
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <form id="search" class="card search" novalidate>
+      <div class="search-grid">
+        <section class="field">
+          <div class="field-head">
+            <label for="usernames"><svg class="ic"><use href="#i-user"/></svg> Usernames</label>
+            <span id="userCount" class="count">0</span>
+          </div>
+          <textarea id="usernames" rows="6" spellcheck="false" autocomplete="off"
+            placeholder="One or more usernames, separated by commas, spaces or new lines&#10;&#10;octocat&#10;@example_user"></textarea>
+          <p class="hint">Checked against <span id="platformCount">11</span> platforms with per-site false-positive rules.</p>
+        </section>
+
+        <section class="field">
+          <div class="field-head">
+            <span class="label" id="imagesLabel"><svg class="ic"><use href="#i-image"/></svg> Images</span>
+            <span id="imageCount" class="count">0 / 10</span>
+          </div>
+          <div id="drop" class="drop" role="button" tabindex="0" aria-labelledby="imagesLabel dropText">
+            <input id="file" type="file" accept="image/*" multiple hidden>
+            <svg class="ic ic-lg"><use href="#i-upload"/></svg>
+            <p id="dropText"><strong>Drop photos here</strong> or <u>browse</u></p>
+            <p class="hint">PNG, JPG, WEBP or GIF, up to 10 files</p>
+          </div>
+          <ul id="thumbs" class="thumbs" aria-label="Selected images"></ul>
+        </section>
+      </div>
+
+      <div class="search-foot">
+        <p id="formMsg" class="form-msg" role="alert"></p>
+        <button id="runBtn" class="btn btn-primary" type="submit">
+          <svg class="ic"><use href="#i-search"/></svg> <span>Start scan</span>
+        </button>
+      </div>
+    </form>
+
+    <section id="progress" class="card progress" hidden aria-live="polite">
+      <div class="progress-head">
+        <span id="progressText">Starting…</span>
+        <strong id="progressPct">0%</strong>
+      </div>
+      <div class="bar"><div id="bar" class="bar-fill"></div></div>
+    </section>
+
+    <section class="stats" aria-label="Summary">
+      <div class="stat"><span>Usernames</span><strong id="sUsers">0</strong></div>
+      <div class="stat"><span>Checks run</span><strong id="sChecks">0</strong></div>
+      <div class="stat stat-accent"><span>Profiles found</span><strong id="sFound">0</strong></div>
+      <div class="stat"><span>Images analysed</span><strong id="sImages">0</strong></div>
+    </section>
+
+    <div class="results">
+      <section class="panel">
+        <header class="panel-head">
+          <h2><svg class="ic"><use href="#i-user"/></svg> Profiles</h2>
+        </header>
+        <div id="profiles" class="stack">
+          <div class="empty">
+            <svg class="ic ic-lg"><use href="#i-search"/></svg>
+            <p>Enter a username and start a scan. Confirmed profiles appear here as each site responds.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <header class="panel-head">
+          <h2><svg class="ic"><use href="#i-image"/></svg> Image forensics</h2>
+        </header>
+        <div id="images" class="stack">
+          <div class="empty">
+            <svg class="ic ic-lg"><use href="#i-image"/></svg>
+            <p>Add photos to see EXIF data, GPS location, hashes and reverse-search links.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <details class="card log" id="logBox">
+      <summary><svg class="ic"><use href="#i-terminal"/></svg> Activity log <span id="logCount" class="count">0</span></summary>
+      <ol id="log" class="log-list"></ol>
+    </details>
+  </main>
+
+  <footer class="wrap foot">
+    Only public pages are checked. Use responsibly and respect each site's terms.
+  </footer>
+
+  <script src="/static/app.js?v=2.0.0"></script>
+</body>
+</html>
